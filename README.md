@@ -57,7 +57,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### How migrations deploy
 
-`bun run build` runs `prisma migrate deploy` only when `VERCEL_ENV=production` (see [`scripts/migrate-on-deploy.mjs`](scripts/migrate-on-deploy.mjs)). Preview and development builds, and local builds, skip it, so opening a PR never changes the production schema. Pending migrations are applied by the production deploy that follows merging to `main`.
+`bun run build` runs migrations only when `VERCEL_ENV=production` (see [`scripts/migrate-on-deploy.mjs`](scripts/migrate-on-deploy.mjs)). Preview and development builds, and local builds, skip it, so opening a PR never changes the production schema. Pending migrations are applied by the production deploy that follows merging to `main`.
+
+On a production build the script first runs `prisma migrate status`. If the schema is up to date it skips `prisma migrate deploy`, so routine deploys never take Prisma's migration advisory lock. If migrations are pending it runs `prisma migrate deploy`. Any other result (the database is unreachable, a migration is recorded as failed) fails the build, so a pending migration is never skipped silently.
+
+Migrations must use a direct, non-pooled connection. Prisma's migration advisory lock is session-level, and through PgBouncer it can stay held by a pooled backend after the build ends, which makes every later `migrate deploy` time out with `P1002`. Set `DIRECT_URL` in the Vercel Production environment to the Neon connection string whose host has no `-pooler` (for example `ep-xxx.us-east-2.aws.neon.tech` instead of `ep-xxx-pooler.us-east-2.aws.neon.tech`). The Prisma CLI ([`prisma.config.ts`](prisma.config.ts)) uses `DIRECT_URL` when set and falls back to `DATABASE_URL` otherwise (local development and CI); the app keeps using the pooled `DATABASE_URL` at runtime.
 
 - Local development: `bun run db:migrate` creates and applies migrations against your local database.
 - Apply pending migrations manually: `bun run db:push` (runs `prisma migrate deploy` against `DATABASE_URL`).
@@ -72,6 +76,7 @@ See [`.env.example`](.env.example) for all required variables:
 | Variable | Description |
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
+| `DIRECT_URL` | _Production._ Direct (non-pooled) PostgreSQL connection string used by the Prisma CLI for migrations; falls back to `DATABASE_URL` when unset |
 | `R2_ACCOUNT_ID` | Cloudflare account ID |
 | `R2_ACCESS_KEY_ID` | R2 access key |
 | `R2_SECRET_ACCESS_KEY` | R2 secret key |
