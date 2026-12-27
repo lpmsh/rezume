@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { validateSlug } from "@/lib/slugs";
+import { ATTRIBUTION_COOKIE, parseAttribution } from "@/lib/attribution";
 
 export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({
@@ -69,10 +70,28 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const attribution =
+    parseAttribution(request.cookies.get(ATTRIBUTION_COOKIE)?.value) ?? {};
+  // Fall back to the client-set guide cookie for visitors who started signup
+  // before the server-side attribution cookie existed.
+  const guideRef = request.cookies.get("rz_ref")?.value;
+  const signupRef =
+    attribution.ref ?? (guideRef ? decodeURIComponent(guideRef).slice(0, 100) : undefined);
+
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { slug: validation.slug },
+    data: {
+      slug: validation.slug,
+      signupRef,
+      signupReferrer: attribution.referrer,
+      signupUtmSource: attribution.utmSource,
+      signupUtmMedium: attribution.utmMedium,
+      signupUtmCampaign: attribution.utmCampaign,
+      signupLandingPath: attribution.landingPath,
+    },
   });
 
-  return NextResponse.json({ slug: validation.slug });
+  const response = NextResponse.json({ slug: validation.slug, ref: signupRef ?? null });
+  response.cookies.delete(ATTRIBUTION_COOKIE);
+  return response;
 }

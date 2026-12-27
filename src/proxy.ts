@@ -1,5 +1,11 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { NextRequest, NextResponse } from "next/server";
+import {
+  ATTRIBUTION_COOKIE,
+  ATTRIBUTION_MAX_AGE_SECONDS,
+  attributionFromRequest,
+  serializeAttribution,
+} from "@/lib/attribution";
 
 async function getSession(request: NextRequest) {
   const sessionToken = getSessionCookie(request.headers);
@@ -21,6 +27,26 @@ async function getSession(request: NextRequest) {
   }
 }
 
+// First-touch signup attribution: remember where a visitor came from on the
+// public entry pages so the slug claim can persist it to the User row.
+function withAttribution(request: NextRequest, response: NextResponse) {
+  if (request.cookies.has(ATTRIBUTION_COOKIE)) return response;
+  const attribution = attributionFromRequest(
+    request.nextUrl,
+    request.headers.get("referer"),
+    request.headers.get("host") ?? request.nextUrl.host,
+  );
+  if (!attribution) return response;
+  response.cookies.set(ATTRIBUTION_COOKIE, serializeAttribution(attribution), {
+    path: "/",
+    maxAge: ATTRIBUTION_MAX_AGE_SECONDS,
+    sameSite: "lax",
+    httpOnly: true,
+    secure: request.nextUrl.protocol === "https:",
+  });
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -39,7 +65,7 @@ export async function proxy(request: NextRequest) {
     if (session) {
       return NextResponse.redirect(new URL("/app", request.url));
     }
-    return NextResponse.next();
+    return withAttribution(request, NextResponse.next());
   }
 
   // Homepage: redirect to /app if authenticated
@@ -48,12 +74,17 @@ export async function proxy(request: NextRequest) {
     if (session) {
       return NextResponse.redirect(new URL("/app", request.url));
     }
-    return NextResponse.next();
+    return withAttribution(request, NextResponse.next());
+  }
+
+  // Guides: organic search is their main entry point, so capture the referrer.
+  if (pathname === "/guides" || pathname.startsWith("/guides/")) {
+    return withAttribution(request, NextResponse.next());
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/", "/login", "/signup", "/app/:path*"],
+  matcher: ["/", "/login", "/signup", "/app/:path*", "/guides", "/guides/:path*"],
 };
