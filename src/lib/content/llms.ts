@@ -3,6 +3,7 @@ import "server-only";
 import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
 import { getAllGuides, type Guide } from "./guides";
 import type { GuideCluster } from "./schema";
+import { FREE_TOOLS, toolPath } from "./tools";
 import {
   PRODUCT_FAQ,
   HOW_IT_WORKS,
@@ -90,8 +91,16 @@ export async function buildLlmsTxt(): Promise<string> {
     [
       `- [Home](${absoluteUrl("/")}): Claim a resume link and see how Rezume works.`,
       `- [All guides](${absoluteUrl("/guides")}): Every guide on creating and sharing a resume link.`,
+      `- [Free tools](${absoluteUrl("/tools")}): Free resume tools from Rezume (rezume.so), no sign-up.`,
     ].join("\n"),
     ...sections,
+    [
+      "## Free tools",
+      "",
+      ...FREE_TOOLS.map(
+        (t) => `- [${t.name}](${absoluteUrl(toolPath(t))}): ${t.description}`,
+      ),
+    ].join("\n"),
     "## Optional",
     `- [Full text of every guide](${absoluteUrl("/llms-full.txt")}): This file plus the complete Markdown of each guide and its FAQ.`,
     "",
