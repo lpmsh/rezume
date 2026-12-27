@@ -55,6 +55,16 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### How migrations deploy
+
+`bun run build` runs `prisma migrate deploy` only when `VERCEL_ENV=production` (see [`scripts/migrate-on-deploy.mjs`](scripts/migrate-on-deploy.mjs)). Preview and development builds, and local builds, skip it, so opening a PR never changes the production schema. Pending migrations are applied by the production deploy that follows merging to `main`.
+
+- Local development: `bun run db:migrate` creates and applies migrations against your local database.
+- Apply pending migrations manually: `bun run db:push` (runs `prisma migrate deploy` against `DATABASE_URL`).
+- Force migrations during a non-production build: set `MIGRATE_ON_BUILD=1`.
+
+Note: preview deployments still use the same `DATABASE_URL` as production unless the Preview environment is given its own database, so preview code reads and writes production data. Code that depends on an unmerged migration will fail in preview until the migration reaches production.
+
 ## Environment Variables
 
 See [`.env.example`](.env.example) for all required variables:
