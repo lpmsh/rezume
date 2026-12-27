@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import {
   JsonLd,
   SITE_NAME,
@@ -47,6 +48,16 @@ export default function AboutPage() {
       />
       <MarketingShell>
         <article className="mx-auto w-full max-w-3xl px-4 py-10">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-4 flex items-center gap-1 text-xs text-neutral-400"
+          >
+            <Link href="/" className="transition-colors hover:text-neutral-600">
+              Home
+            </Link>
+            <ChevronRight className="size-3" />
+            <span className="text-neutral-500">About</span>
+          </nav>
           <h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">
             About Rezume
           </h1>
