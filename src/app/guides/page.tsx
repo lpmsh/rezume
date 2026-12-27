@@ -36,7 +36,7 @@ const CLUSTER_SECTIONS: {
   {
     key: "tool",
     title: "Free tools",
-    blurb: "Free tools for checking and sharing your resume link.",
+    blurb: "Free tools for sharing your resume link.",
   },
   {
     key: "platform-howto",

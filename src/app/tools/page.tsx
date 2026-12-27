@@ -11,7 +11,7 @@ export const metadata: Metadata = buildMetadata({
   title: "Free Resume Tools | Rezume (rezume.so)",
   absoluteTitle: true,
   description:
-    "Free resume tools from Rezume (rezume.so): make a QR code for your resume and check that recruiters can open your resume link. No sign-up required.",
+    "Free resume tools from Rezume (rezume.so): turn your resume link into a QR code for a printed resume or business card. No sign-up required.",
   canonical: "/tools",
   image: { title: "Free Resume Tools", subtitle: "From Rezume (rezume.so)" },
 });
@@ -35,7 +35,9 @@ export default function ToolsIndexPage() {
             No sign-up, nothing stored.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div
+            className={`mt-8 grid gap-3 ${FREE_TOOLS.length > 1 ? "sm:grid-cols-2" : ""}`}
+          >
             {FREE_TOOLS.map((tool) => (
               <Link
                 key={tool.slug}
