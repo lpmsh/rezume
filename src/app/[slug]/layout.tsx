@@ -6,17 +6,18 @@ import {
   organizationSchema,
   websiteSchema,
 } from "@/lib/seo";
-import "./globals.css";
+import "./resume.css";
 
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-sans",
+  preload: false,
 });
 
 export const metadata = buildMetadata({ canonical: "/" });
 
-export default function RootLayout({
+export default function ResumeLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

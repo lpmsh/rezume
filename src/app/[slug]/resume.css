@@ -1,0 +1,3 @@
+/* Own copy of the global styles: importing globals.css directly lets the
+   bundler reuse the site's CSS chunk, which brings back its Inter preload. */
+@import "../globals.css";
