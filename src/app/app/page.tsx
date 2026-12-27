@@ -59,6 +59,21 @@ type User = {
   createdAt: string;
 };
 
+type DashboardData = {
+  userData: { user: User | null } | null;
+  resumesData: { resumes: Resume[] } | null;
+};
+
+async function loadDashboardData(): Promise<DashboardData> {
+  const [userRes, resumesRes] = await Promise.all([
+    fetch("/api/user"),
+    fetch("/api/resumes"),
+  ]);
+  const userData = userRes.ok ? await userRes.json() : null;
+  const resumesData = resumesRes.ok ? await resumesRes.json() : null;
+  return { userData, resumesData };
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
@@ -93,34 +108,34 @@ export default function DashboardPage() {
     setAnalyticsLoading(false);
   }
 
-  const fetchData = useCallback(async () => {
-    const [userRes, resumesRes] = await Promise.all([
-      fetch("/api/user"),
-      fetch("/api/resumes"),
-    ]);
+  const applyDashboard = useCallback(
+    ({ userData, resumesData }: DashboardData) => {
+      if (userData) {
+        setUser(userData.user);
 
-    if (userRes.ok) {
-      const userData = await userRes.json();
-      setUser(userData.user);
-
-      // If user has no slug, redirect to setup
-      if (!userData.user?.slug) {
-        router.push("/app/setup");
-        return;
+        // If user has no slug, redirect to setup
+        if (!userData.user?.slug) {
+          router.push("/app/setup");
+          return;
+        }
       }
-    }
 
-    if (resumesRes.ok) {
-      const data = await resumesRes.json();
-      setResumes(data.resumes);
-    }
+      if (resumesData) {
+        setResumes(resumesData.resumes);
+      }
 
-    setLoading(false);
-  }, [router]);
+      setLoading(false);
+    },
+    [router]
+  );
+
+  const fetchData = useCallback(async () => {
+    applyDashboard(await loadDashboardData());
+  }, [applyDashboard]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    loadDashboardData().then(applyDashboard);
+  }, [applyDashboard]);
 
   if (loading || !user?.slug) {
     return (
