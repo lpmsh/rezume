@@ -69,11 +69,10 @@ export async function trackView({
   const ipHash = hashIp(ip);
   const key = `view:${resumeId}:${ipHash}`;
 
-  const exists = await redis.get(key);
-  if (exists) return;
-
-  // Set key with 24h TTL
-  await redis.set(key, 1, { ex: 86400 });
+  // Claim the key with a 24h TTL. NX makes the check and set one step, so
+  // simultaneous requests can't each count.
+  const claimed = await redis.set(key, 1, { ex: 86400, nx: true });
+  if (!claimed) return;
 
   // Increment view count and create view record
   await Promise.all([
