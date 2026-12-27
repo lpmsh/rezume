@@ -1,4 +1,4 @@
-const RESERVED_SLUGS = [
+export const RESERVED_SLUGS = [
   "app",
   "home",
   "www",
