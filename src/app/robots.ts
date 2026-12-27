@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/seo/config";
 const PRIVATE_PATHS = ["/app", "/login", "/signup", "/api"];
 
 /** Public marketing/content pages we want search and answer engines to read. */
-const PUBLIC_PATHS = ["/", "/guides", "/about", "/llms.txt", "/llms-full.txt"];
+const PUBLIC_PATHS = ["/", "/guides", "/llms.txt", "/llms-full.txt"];
 
 /**
  * AI search, assistant, and training crawlers, named explicitly so the policy

@@ -20,7 +20,6 @@ export interface SitemapRoute {
  */
 const STATIC_ROUTES: SitemapRoute[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
-  { path: "/about", changeFrequency: "monthly", priority: 0.5 },
 ];
 
 /**

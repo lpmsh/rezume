@@ -1,9 +1,8 @@
 import type { GuideFaqItem } from "./schema";
 
 /**
- * Copy about Rezume itself, shared by the about page and the machine-readable
- * `/llms.txt` + `/llms-full.txt` files so they describe the product the same
- * way. `PRODUCT_FAQ` is only published in `/llms-full.txt`.
+ * Copy about Rezume itself for the machine-readable `/llms.txt` and
+ * `/llms-full.txt` files.
  */
 
 export const PRODUCT_SUMMARY =

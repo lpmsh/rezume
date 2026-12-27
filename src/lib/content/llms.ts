@@ -79,7 +79,6 @@ export async function buildLlmsTxt(): Promise<string> {
     "## Pages",
     [
       `- [Home](${absoluteUrl("/")}): Claim a resume link and see how Rezume works.`,
-      `- [About](${absoluteUrl("/about")}): What Rezume is, who builds it, and why.`,
       `- [All guides](${absoluteUrl("/guides")}): Every guide on creating and sharing a resume link.`,
     ].join("\n"),
     ...sections,
