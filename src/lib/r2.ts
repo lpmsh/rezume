@@ -86,35 +86,10 @@ export async function getResumeUrl(
     new GetObjectCommand({
       Bucket: R2_BUCKET_NAME,
       Key: r2Key,
+      ResponseContentType: "application/pdf",
     }),
     { expiresIn }
   );
-}
-
-/**
- * Generate a pre-signed upload URL so the client can PUT directly to R2.
- * Defaults to 10 minute expiry.
- */
-export async function getUploadUrl(
-  userId: string,
-  resumeId: string,
-  displayName: string,
-  expiresIn: number = 600
-): Promise<{ url: string; key: string }> {
-  const key = buildKey(userId, resumeId);
-
-  const url = await getSignedUrl(
-    r2,
-    new PutObjectCommand({
-      Bucket: R2_BUCKET_NAME,
-      Key: key,
-      ContentType: "application/pdf",
-      ContentDisposition: `inline; filename="${displayName}.pdf"`,
-    }),
-    { expiresIn }
-  );
-
-  return { url, key };
 }
 
 /**

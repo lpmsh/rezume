@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { uploadResume } from "@/lib/r2";
 import { redis } from "@/lib/redis";
 import { auth } from "@/lib/auth";
+import { MAX_PDF_SIZE, validatePdfUpload } from "@/lib/pdf-validation";
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW = 3600; // 1 hour
 
@@ -54,19 +54,11 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Validate file type
-  if (
-    file.type !== "application/pdf" &&
-    !file.name.toLowerCase().endsWith(".pdf")
-  ) {
-    return NextResponse.json(
-      { error: "Only PDF files are accepted" },
-      { status: 400 }
-    );
+  if (!(file instanceof File)) {
+    return NextResponse.json({ error: "No file provided" }, { status: 400 });
   }
 
-  // Validate file size
-  if (file.size > MAX_FILE_SIZE) {
+  if (file.size > MAX_PDF_SIZE) {
     return NextResponse.json(
       { error: "File must be under 5MB" },
       { status: 400 }
@@ -74,6 +66,15 @@ export async function POST(request: NextRequest) {
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+
+  const validation = validatePdfUpload({
+    name: file.name,
+    type: file.type,
+    bytes: buffer,
+  });
+  if (!validation.ok) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
 
   // Create new resume, only set as primary if no existing primary
   const existingPrimary = await prisma.resume.findFirst({
@@ -87,8 +88,8 @@ export async function POST(request: NextRequest) {
       slug,
       displayName,
       r2Key: "", // placeholder, will update after R2 upload
-      fileSize: file.size,
-      mimeType: file.type || "application/pdf",
+      fileSize: buffer.byteLength,
+      mimeType: "application/pdf",
       isPrimary: !existingPrimary,
     },
   });

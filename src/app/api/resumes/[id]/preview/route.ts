@@ -32,6 +32,7 @@ export async function GET(
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       "Content-Type": "application/pdf",
+      "X-Content-Type-Options": "nosniff",
       "Content-Disposition": `inline; filename="${resume.displayName}.pdf"`,
     },
   });
