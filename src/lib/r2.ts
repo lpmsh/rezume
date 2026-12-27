@@ -4,6 +4,7 @@ import {
   GetObjectCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
+  NoSuchKey,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -102,6 +103,50 @@ export async function deleteResume(r2Key: string): Promise<void> {
       Key: r2Key,
     })
   );
+}
+
+/**
+ * Object key of a resume's page-1 image, derived from its PDF key.
+ * Format: previews/{userId}/{resumeId}.webp
+ */
+export function previewKey(r2Key: string): string {
+  return r2Key.replace(/^resumes\//, "previews/").replace(/\.pdf$/, ".webp");
+}
+
+/**
+ * Upload the page-1 image of a resume to R2.
+ */
+export async function uploadResumePreview(
+  r2Key: string,
+  image: Buffer
+): Promise<void> {
+  await r2.send(
+    new PutObjectCommand({
+      Bucket: R2_BUCKET_NAME,
+      Key: previewKey(r2Key),
+      Body: image,
+      ContentType: "image/webp",
+    })
+  );
+}
+
+/**
+ * Get a resume's page-1 image, or null if none has been generated.
+ */
+export async function getResumePreview(r2Key: string) {
+  try {
+    return await getResume(previewKey(r2Key));
+  } catch (error) {
+    if (error instanceof NoSuchKey) return null;
+    throw error;
+  }
+}
+
+/**
+ * Delete a resume's page-1 image from R2. Succeeds if there is none.
+ */
+export async function deleteResumePreview(r2Key: string): Promise<void> {
+  await deleteResume(previewKey(r2Key));
 }
 
 /**
