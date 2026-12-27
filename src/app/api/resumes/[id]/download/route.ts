@@ -13,7 +13,7 @@ export async function GET(
     select: { r2Key: true, displayName: true, isPublic: true },
   });
 
-  if (!resume || !resume.isPublic) {
+  if (!resume || !resume.isPublic || !resume.r2Key) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

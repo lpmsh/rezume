@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getResume } from "@/lib/r2";
+import { inlinePdfDisposition } from "@/lib/content-disposition";
 import { resumePdfCacheTag } from "@/lib/pdf-cache";
 
 /**
@@ -54,7 +55,7 @@ export async function GET(
     headers: {
       "Content-Type": "application/pdf",
       "X-Content-Type-Options": "nosniff",
-      "Content-Disposition": `inline; filename="${resume.displayName}.pdf"`,
+      "Content-Disposition": inlinePdfDisposition(resume.displayName),
       ...(contentLength
         ? { "Content-Length": String(contentLength) }
         : {}),

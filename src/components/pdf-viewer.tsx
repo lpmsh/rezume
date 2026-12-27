@@ -65,6 +65,11 @@ export function PdfViewer({
             <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
           </div>
         }
+        error={
+          <div className="flex min-h-[60vh] items-center justify-center text-sm text-neutral-500">
+            This resume file isn&apos;t available right now.
+          </div>
+        }
         className="flex flex-col items-center gap-4"
       >
         {pageSizes.map((size, i) => (
