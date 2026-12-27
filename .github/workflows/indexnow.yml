@@ -1,0 +1,36 @@
+name: IndexNow
+
+# Pings IndexNow with the sitemap URLs after each successful Vercel Production
+# deployment. Preview deployments are skipped. A manual run is a dry run unless
+# "submit" is checked.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "POST to IndexNow (unchecked = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+jobs:
+  indexnow:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Submit sitemap URLs
+        run: node scripts/indexnow.mjs ${{ (github.event_name == 'deployment_status' || inputs.submit) && '--submit' || '' }}
