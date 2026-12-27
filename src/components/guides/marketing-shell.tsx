@@ -29,6 +29,12 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
             >
               Guides
             </Link>
+            <Link
+              href="/about"
+              className="text-neutral-500 transition-colors hover:text-black"
+            >
+              About
+            </Link>
             <Link href="/signup">
               <Button size="sm">Get Started</Button>
             </Link>
@@ -38,7 +44,29 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
 
       <main className="w-full flex-1">{children}</main>
 
-      <footer className="w-full pb-8 pt-12 text-center text-xs text-neutral-400">
+      <SiteFooter className="pb-8 pt-12" />
+    </div>
+  );
+}
+
+/** Footer nav + credit shared by the homepage and marketing pages. */
+export function SiteFooter({ className = "" }: { className?: string }) {
+  return (
+    <footer
+      className={`flex w-full flex-col items-center gap-2 text-center text-xs text-neutral-400 ${className}`}
+    >
+      <nav aria-label="Footer" className="flex items-center gap-x-4">
+        <Link href="/" className="transition-colors hover:text-neutral-600">
+          Home
+        </Link>
+        <Link href="/guides" className="transition-colors hover:text-neutral-600">
+          Guides
+        </Link>
+        <Link href="/about" className="transition-colors hover:text-neutral-600">
+          About
+        </Link>
+      </nav>
+      <p>
         made with ❤️ by{" "}
         <a
           href="https://x.com/lmon_25"
@@ -48,7 +76,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
         >
           Liam
         </a>
-      </footer>
-    </div>
+      </p>
+    </footer>
   );
 }

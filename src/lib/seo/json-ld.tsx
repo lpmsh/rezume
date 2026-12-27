@@ -61,6 +61,33 @@ export function websiteSchema(overrides: Partial<JsonLdObject> = {}): JsonLdObje
   };
 }
 
+export interface SoftwareApplicationSchemaInput {
+  description: string;
+  featureList?: string[];
+  applicationCategory?: string;
+}
+
+/** schema.org SoftwareApplication node for the product, offered free. */
+export function softwareApplicationSchema(
+  input: SoftwareApplicationSchemaInput,
+): JsonLdObject {
+  return {
+    "@type": "SoftwareApplication",
+    name: SITE_NAME,
+    url: SITE_URL,
+    description: input.description,
+    applicationCategory: input.applicationCategory ?? "BusinessApplication",
+    operatingSystem: "Web",
+    featureList: input.featureList,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
+}
+
 export interface FaqItem {
   question: string;
   answer: string;
