@@ -7,6 +7,7 @@ import { useSlugCheck } from "@/hooks/use-slug-check";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Check, X } from "lucide-react";
+import { JsonLd, softwareApplicationSchema } from "@/lib/seo/json-ld";
 
 export default function LandingPage() {
   const [slug, setSlug] = useState("");
@@ -22,6 +23,7 @@ export default function LandingPage() {
 
   return (
     <div className="w-full min-h-dvh flex flex-col items-center">
+      <JsonLd data={softwareApplicationSchema()} />
       <div className="px-4 py-4 max-w-xl w-full flex flex-col min-h-dvh">
         {/* Header */}
         <div className="w-full flex justify-between items-center">

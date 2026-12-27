@@ -1,4 +1,10 @@
-import { SITE_NAME, SITE_URL, TWITTER_HANDLE, absoluteUrl } from "./config";
+import {
+  DEFAULT_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  TWITTER_HANDLE,
+  absoluteUrl,
+} from "./config";
 
 /**
  * Minimal structural type for a schema.org node. Helpers below return objects
@@ -57,6 +63,26 @@ export function websiteSchema(overrides: Partial<JsonLdObject> = {}): JsonLdObje
     "@type": "WebSite",
     name: SITE_NAME,
     url: SITE_URL,
+    ...overrides,
+  };
+}
+
+/** schema.org SoftwareApplication node for the free web app, with a price-0 Offer. */
+export function softwareApplicationSchema(
+  overrides: Partial<JsonLdObject> = {},
+): JsonLdObject {
+  return {
+    "@type": "SoftwareApplication",
+    name: `${SITE_NAME} (rezume.so)`,
+    url: SITE_URL,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description: DEFAULT_DESCRIPTION,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "USD",
+    },
     ...overrides,
   };
 }
