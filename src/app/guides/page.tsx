@@ -125,6 +125,18 @@ export default async function GuidesIndexPage() {
             );
           })}
 
+          <p className="mt-10 text-sm text-neutral-500">
+            Need a QR code for your resume, or want to check that your link
+            opens?{" "}
+            <Link
+              href="/tools"
+              className="text-neutral-900 underline decoration-neutral-300 underline-offset-2 hover:decoration-neutral-500"
+            >
+              Try the free resume tools
+            </Link>
+            .
+          </p>
+
           <GuideCta source="guides-hub" />
         </div>
       </MarketingShell>

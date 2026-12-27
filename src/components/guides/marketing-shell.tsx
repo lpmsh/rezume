@@ -49,6 +49,14 @@ export function MarketingShell({
       <main className="w-full flex-1">{children}</main>
 
       <footer className="w-full pb-8 pt-12 text-center text-xs text-neutral-400">
+        <nav className="mb-2 flex justify-center gap-x-4">
+          <Link href="/guides" className="transition-colors hover:text-neutral-600">
+            Guides
+          </Link>
+          <Link href="/tools" className="transition-colors hover:text-neutral-600">
+            Free tools
+          </Link>
+        </nav>
         made with ❤️ by{" "}
         <a
           href="https://x.com/lmon_25"
