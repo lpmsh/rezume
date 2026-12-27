@@ -128,6 +128,35 @@ date pulled from the content's `updatedAt` frontmatter.
 > Steps marked **manual** can't be automated from the repo. They need the
 > Google account / domain owner.
 
+### Bing Webmaster Tools & IndexNow
+
+Bing's index also feeds Copilot and ChatGPT search, so Rezume (rezume.so) pings
+[IndexNow](https://www.indexnow.org) after every production deploy.
+
+- **Key file:** `public/6a642bbbe1c480cc6defc7bb39560c6a.txt`, served at
+  [`/6a642bbbe1c480cc6defc7bb39560c6a.txt`](https://www.rezume.so/6a642bbbe1c480cc6defc7bb39560c6a.txt).
+  The key is public by design; it only proves the site owns the submissions.
+- **Ping:** `scripts/indexnow.mjs` reads `/sitemap.xml` and POSTs its URLs to
+  `api.indexnow.org`. It is a dry run unless passed `--submit`
+  (`node scripts/indexnow.mjs` prints the payload and sends nothing).
+- **When it runs:** `.github/workflows/indexnow.yml` runs `--submit` on GitHub's
+  `deployment_status` event for successful Vercel **Production** deployments
+  only. Preview deployments skip the job. A manual run from the Actions tab is a
+  dry run unless **submit** is checked.
+
+**Verify the site in Bing Webmaster Tools** (manual, one-time, requires the
+account owner):
+
+1. Sign in at [bing.com/webmasters](https://www.bing.com/webmasters) and choose
+   **Add a site** → enter `https://www.rezume.so`.
+2. Pick a verification method. Either works:
+   - **Import from Google Search Console**, once GSC is verified (fastest).
+   - **CNAME (DNS):** add the CNAME record Bing shows in the Vercel DNS
+     settings for `rezume.so`, wait a few minutes, then click **Verify**.
+3. In **Sitemaps**, submit `https://www.rezume.so/sitemap.xml`.
+4. After the next production deploy, check **IndexNow** in Bing Webmaster Tools
+   (and the workflow log in GitHub Actions) to confirm the submitted URLs.
+
 ### Analytics & conversion tracking
 
 Uses [Vercel Analytics](https://vercel.com/docs/analytics) (already wired via
