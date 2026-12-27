@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentPropsWithoutRef } from "react";
 import { DirectAnswer } from "./direct-answer";
+import { ValueProps } from "./value-props";
 
 /**
  * Element overrides applied when compiling a guide's MDX body. Styling lives
@@ -11,6 +12,24 @@ import { DirectAnswer } from "./direct-answer";
  */
 export const mdxComponents: MDXComponents = {
   DirectAnswer,
+  ValueProps,
+  table: (props: ComponentPropsWithoutRef<"table">) => (
+    <div className="my-6 overflow-x-auto rounded-2xl border border-neutral-200">
+      <table className="w-full border-collapse text-left text-sm" {...props} />
+    </div>
+  ),
+  th: (props: ComponentPropsWithoutRef<"th">) => (
+    <th
+      className="border-b border-neutral-200 bg-neutral-50 px-3 py-2 font-semibold text-neutral-900"
+      {...props}
+    />
+  ),
+  td: (props: ComponentPropsWithoutRef<"td">) => (
+    <td
+      className="border-b border-neutral-100 px-3 py-2 align-top leading-relaxed text-neutral-700"
+      {...props}
+    />
+  ),
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2
       className="mt-10 mb-3 scroll-mt-24 text-xl font-semibold tracking-tight text-neutral-900"
