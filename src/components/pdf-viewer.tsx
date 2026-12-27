@@ -20,7 +20,9 @@ export function PdfViewer({
   maxWidth?: number;
   className?: string;
 }) {
-  const [pageRatios, setPageRatios] = useState<number[]>([]);
+  const [pageSizes, setPageSizes] = useState<
+    { width: number; height: number }[]
+  >([]);
   const latestPdf = useRef<PDFDocumentProxy | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState<number>(800);
@@ -40,14 +42,14 @@ export function PdfViewer({
 
   const handleLoadSuccess = useCallback(async (pdf: PDFDocumentProxy) => {
     latestPdf.current = pdf;
-    const ratios = await Promise.all(
+    const sizes = await Promise.all(
       Array.from({ length: pdf.numPages }, async (_, i) => {
         const page = await pdf.getPage(i + 1);
         const { width, height } = page.getViewport({ scale: 1 });
-        return width / height;
+        return { width, height };
       }),
     );
-    if (latestPdf.current === pdf) setPageRatios(ratios);
+    if (latestPdf.current === pdf) setPageSizes(sizes);
   }, []);
 
   return (
@@ -65,8 +67,14 @@ export function PdfViewer({
         }
         className="flex flex-col items-center gap-4"
       >
-        {pageRatios.map((ratio, i) => (
-          <div key={i + 1} style={{ width: pageWidth, aspectRatio: ratio }}>
+        {pageSizes.map((size, i) => (
+          <div
+            key={i + 1}
+            style={{
+              width: Math.floor(pageWidth),
+              height: Math.floor(size.height * (pageWidth / size.width)),
+            }}
+          >
             <Page
               pageNumber={i + 1}
               width={pageWidth}
