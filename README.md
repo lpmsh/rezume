@@ -182,12 +182,14 @@ cookie set on CTA click and read at creation (`src/lib/analytics.ts`). In the
 Vercel Analytics **Events** view you can therefore report, per guide, both CTA
 clicks and the resume links they converted into.
 
-### "Made with rezume.so" attribution footer (viral loop)
+### Resume-page footer CTA (viral loop)
 
-Public hosted resume pages render a small "Made with rezume.so" footer linking
-back to the site. It's gated by the user's `plan`: shown on `free` (default),
-hidden for paid plans. See `src/lib/plan.ts` (`showsAttribution` / `PAID_PLANS`)
-and `src/components/made-with-rezume.tsx`.
+Public hosted resume pages render a slim footer below the viewer, "Get your own
+free resume link →", linking to `/signup?ref=resume-footer` (recorded as
+`User.signupRef`; clicks also fire `guide_cta_click` with
+`source: "resume-footer"`). It's gated by the user's `plan`: shown on `free`
+(default), hidden for paid plans. See `src/lib/plan.ts` (`showsAttribution` /
+`PAID_PLANS`) and `src/components/resume-footer-cta.tsx`.
 
 ## License
 
