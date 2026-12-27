@@ -4,6 +4,7 @@ import { trackView } from "@/lib/view-counter";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { after } from "next/server";
+import { preload } from "react-dom";
 import { ResumeViewer } from "./resume-viewer-loader";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
@@ -60,6 +61,11 @@ export default async function PublicResumePage({
   // multi-MB base64 data URL in the HTML. Versioned by createdAt, which is
   // fixed per resume, so a new primary gets a new URL and the old one 404s.
   const pdfUrl = `/${slug}/pdf?v=${resume.createdAt.getTime()}`;
+
+  // Start the PDF download with the HTML instead of after the viewer JS and
+  // pdf.js worker load. crossOrigin "anonymous" matches pdf.js's fetch (cors,
+  // same-origin credentials) so the viewer reuses this response.
+  preload(pdfUrl, { as: "fetch", crossOrigin: "anonymous" });
 
   // Track view after the response is sent. after() keeps the serverless
   // function alive until the write finishes, so views aren't dropped.
