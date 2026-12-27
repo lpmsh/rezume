@@ -128,6 +128,7 @@ function guideFullText(guide: Guide): string {
     "",
     absolutizeLinks(body.trim())
       .replace(/<\/?DirectAnswer>\n?/g, "")
+      .replace(/^<ValueProps\s*\/>\n?/gm, "")
       .replace(/^(#{1,5}) /gm, "#$1 "),
     "",
     faq,

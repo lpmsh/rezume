@@ -39,10 +39,13 @@ function Breadcrumbs({ title }: { title: string }) {
 export function GuideLayout({
   frontmatter,
   relatedLinks,
+  valuePropsInBody = false,
   children,
 }: {
   frontmatter: GuideFrontmatter;
   relatedLinks: RelatedLink[];
+  /** The MDX body places `<ValueProps />` itself (e.g. below its DirectAnswer). */
+  valuePropsInBody?: boolean;
   children: React.ReactNode;
 }) {
   const formatDate = (iso: string) =>
@@ -79,7 +82,7 @@ export function GuideLayout({
           </time>
         </p>
 
-        <ValueProps />
+        {!valuePropsInBody && <ValueProps />}
 
         {/* Compiled MDX body */}
         <div>{children}</div>

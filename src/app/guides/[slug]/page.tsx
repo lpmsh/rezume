@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import {
   JsonLd,
   articleSchema,
@@ -73,6 +74,7 @@ export default async function GuidePage({
   const { content } = await compileMDX({
     source: body,
     components: mdxComponents,
+    options: { mdxOptions: { remarkPlugins: [remarkGfm] } },
   });
   const relatedLinks = await resolveRelatedLinks(frontmatter.relatedSlugs);
 
@@ -109,7 +111,11 @@ export default async function GuidePage({
             : []),
         ]}
       />
-      <GuideLayout frontmatter={frontmatter} relatedLinks={relatedLinks}>
+      <GuideLayout
+        frontmatter={frontmatter}
+        relatedLinks={relatedLinks}
+        valuePropsInBody={/<ValueProps\s*\/>/.test(body)}
+      >
         {content}
       </GuideLayout>
     </>
