@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { signupHref } from "@/lib/signup-ref";
 
 /** Brand lockup shared by the marketing header. */
 function Logo() {
@@ -16,7 +17,13 @@ function Logo() {
  * Mirrors the landing page's header/footer so content pages feel native to the
  * product. Server component, no interactivity needed.
  */
-export function MarketingShell({ children }: { children: React.ReactNode }) {
+export function MarketingShell({
+  children,
+  signupRef,
+}: {
+  children: React.ReactNode;
+  signupRef?: string;
+}) {
   return (
     <div className="flex min-h-dvh w-full flex-col items-center">
       <header className="w-full border-b border-neutral-100">
@@ -29,7 +36,10 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
             >
               Guides
             </Link>
-            <Link href="/signup">
+            <Link
+              href={signupRef ? signupHref(signupRef) : "/signup"}
+              prefetch={signupRef ? false : undefined}
+            >
               <Button size="sm">Get Started</Button>
             </Link>
           </div>

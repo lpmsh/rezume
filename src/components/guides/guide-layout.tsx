@@ -5,6 +5,7 @@ import { GUIDE_AUTHOR } from "@/lib/seo/config";
 import { MarketingShell } from "./marketing-shell";
 import { ValueProps } from "./value-props";
 import { GuideCta } from "./guide-cta";
+import { guideRef } from "@/lib/signup-ref";
 import { FaqSection } from "./faq-section";
 import { GuideSources } from "./guide-sources";
 import { RelatedLinks, type RelatedLink } from "./related-links";
@@ -53,7 +54,7 @@ export function GuideLayout({
     });
 
   return (
-    <MarketingShell>
+    <MarketingShell signupRef={guideRef(frontmatter.slug)}>
       <article className="mx-auto w-full max-w-3xl px-4 py-10">
         <Breadcrumbs title={frontmatter.title} />
 
@@ -83,7 +84,7 @@ export function GuideLayout({
         {/* Compiled MDX body */}
         <div>{children}</div>
 
-        <GuideCta source={frontmatter.slug} />
+        <GuideCta source={guideRef(frontmatter.slug)} />
 
         <FaqSection items={frontmatter.faq} />
 
