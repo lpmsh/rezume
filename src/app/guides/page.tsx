@@ -34,6 +34,16 @@ const CLUSTER_SECTIONS: {
       "The core guides on putting your resume online and turning it into one shareable link.",
   },
   {
+    key: "tool",
+    title: "Free tools",
+    blurb: "Free tools for checking and sharing your resume link.",
+  },
+  {
+    key: "platform-howto",
+    title: "Step-by-step by platform",
+    blurb: "Exact steps for attaching or linking your resume on each platform.",
+  },
+  {
     key: "platform",
     title: "Where to share your resume link",
     blurb:
@@ -43,6 +53,11 @@ const CLUSTER_SECTIONS: {
     key: "audience",
     title: "Resume link guides by profession",
     blurb: "Tailored advice for how your field shares a resume.",
+  },
+  {
+    key: "compare",
+    title: "Comparisons",
+    blurb: "Honest side-by-side comparisons of the ways to share a resume.",
   },
 ];
 

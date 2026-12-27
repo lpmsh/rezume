@@ -91,7 +91,8 @@ export interface ArticleSchemaInput {
   datePublished?: string;
   /** ISO 8601 date string. */
   dateModified?: string;
-  authorName?: string;
+  /** A Person author; omitted → the site Organization is the author. */
+  author?: { name: string; url?: string };
 }
 
 /** schema.org Article node for blog/content pages. */
@@ -105,8 +106,13 @@ export function articleSchema(input: ArticleSchemaInput): JsonLdObject {
     datePublished: input.datePublished,
     dateModified: input.dateModified ?? input.datePublished,
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    author: input.authorName
-      ? { "@type": "Person", name: input.authorName }
+    author: input.author
+      ? {
+          "@type": "Person",
+          name: input.author.name,
+          url: input.author.url,
+          sameAs: input.author.url ? [input.author.url] : undefined,
+        }
       : { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     publisher: organizationSchema(),
   };

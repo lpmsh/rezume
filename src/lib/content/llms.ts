@@ -20,9 +20,19 @@ const CLUSTER_HEADINGS: Record<GuideCluster, string> = {
   pillar: "Guides: getting your resume online",
   platform: "Guides: where to share your resume link",
   audience: "Guides: resume links by profession",
+  tool: "Free tools",
+  compare: "Comparisons",
+  "platform-howto": "How-tos by platform",
 };
 
-const CLUSTER_ORDER: GuideCluster[] = ["pillar", "platform", "audience"];
+const CLUSTER_ORDER: GuideCluster[] = [
+  "pillar",
+  "tool",
+  "platform-howto",
+  "platform",
+  "compare",
+  "audience",
+];
 
 function guideUrl(guide: Guide): string {
   return absoluteUrl(`/guides/${guide.frontmatter.slug}`);
@@ -105,11 +115,16 @@ function guideFullText(guide: Guide): string {
   return [
     `## ${frontmatter.h1}`,
     "",
-    `Source: ${guideUrl(guide)} (updated ${frontmatter.updatedAt})`,
+    `Source: ${guideUrl(guide)} (updated ${frontmatter.updatedAt}, last checked ${frontmatter.lastChecked})`,
     "",
-    absolutizeLinks(body.trim()).replace(/^(#{1,5}) /gm, "#$1 "),
+    absolutizeLinks(body.trim())
+      .replace(/<\/?DirectAnswer>\n?/g, "")
+      .replace(/^(#{1,5}) /gm, "#$1 "),
     "",
     faq,
+    ...(frontmatter.sources.length
+      ? ["### Sources", "", ...frontmatter.sources.map((s) => `- [${s.title}](${s.url})`), ""]
+      : []),
   ].join("\n");
 }
 

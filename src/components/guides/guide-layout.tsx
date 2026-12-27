@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import type { GuideFrontmatter } from "@/lib/content/schema";
+import { GUIDE_AUTHOR } from "@/lib/seo/config";
 import { MarketingShell } from "./marketing-shell";
 import { ValueProps } from "./value-props";
 import { GuideCta } from "./guide-cta";
 import { FaqSection } from "./faq-section";
+import { GuideSources } from "./guide-sources";
 import { RelatedLinks, type RelatedLink } from "./related-links";
 
 /** Crumbs above the H1: Home › Guides › <current page>. */
@@ -42,11 +44,13 @@ export function GuideLayout({
   relatedLinks: RelatedLink[];
   children: React.ReactNode;
 }) {
-  const updated = new Date(frontmatter.updatedAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  const formatDate = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "UTC",
+    });
 
   return (
     <MarketingShell>
@@ -56,7 +60,23 @@ export function GuideLayout({
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl">
           {frontmatter.h1}
         </h1>
-        <p className="mt-2 text-xs text-neutral-400">Updated {updated}</p>
+        <p className="mt-2 text-xs text-neutral-400">
+          By{" "}
+          <a
+            href={GUIDE_AUTHOR.url}
+            target="_blank"
+            rel="author noopener noreferrer"
+            className="text-neutral-500 underline decoration-neutral-200 underline-offset-2 transition-colors hover:text-neutral-700"
+          >
+            {GUIDE_AUTHOR.name}
+          </a>
+          {" · "}Updated{" "}
+          <time dateTime={frontmatter.updatedAt}>{formatDate(frontmatter.updatedAt)}</time>
+          {" · "}Last checked{" "}
+          <time dateTime={frontmatter.lastChecked}>
+            {formatDate(frontmatter.lastChecked)}
+          </time>
+        </p>
 
         <ValueProps />
 
@@ -66,6 +86,8 @@ export function GuideLayout({
         <GuideCta source={frontmatter.slug} />
 
         <FaqSection items={frontmatter.faq} />
+
+        <GuideSources sources={frontmatter.sources} />
 
         <RelatedLinks links={relatedLinks} />
       </article>

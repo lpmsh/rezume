@@ -7,6 +7,7 @@ import {
   breadcrumbSchema,
   buildMetadata,
   faqPageSchema,
+  GUIDE_AUTHOR,
   howToSchema,
   SITE_URL,
 } from "@/lib/seo";
@@ -87,6 +88,7 @@ export default async function GuidePage({
             url: canonical,
             datePublished: frontmatter.updatedAt,
             dateModified: frontmatter.updatedAt,
+            author: GUIDE_AUTHOR,
           }),
           breadcrumbSchema([
             { name: "Home", url: "/" },
