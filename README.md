@@ -184,8 +184,8 @@ clicks and the resume links they converted into.
 
 ### Resume-page footer CTA (viral loop)
 
-Public hosted resume pages render a slim footer below the viewer, "Get your own
-free resume link →", linking to `/signup?ref=resume-footer` (recorded as
+Public hosted resume pages render a slim footer below the viewer, "Get your free
+resume link", linking to `/signup?ref=resume-footer` (recorded as
 `User.signupRef`; clicks also fire `guide_cta_click` with
 `source: "resume-footer"`). It's gated by the user's `plan`: shown on `free`
 (default), hidden for paid plans. See `src/lib/plan.ts` (`showsAttribution` /

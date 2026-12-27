@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { signupHref } from "@/lib/signup-ref";
 
@@ -17,28 +18,20 @@ const SOURCE = "resume-footer";
  */
 export function ResumeFooterCta() {
   return (
-    <footer className="shrink-0 bg-white px-4 py-2">
+    <footer className="flex shrink-0 justify-center bg-white px-4 py-2">
       <Link
         href={signupHref(SOURCE)}
         prefetch={false}
         target="_blank"
         rel="noopener"
         onClick={() => track("guide_cta_click", { source: SOURCE })}
-        className="group mx-auto flex w-fit flex-col items-center text-center sm:flex-row sm:gap-2"
+        className="group inline-flex items-center gap-0.5 text-xs text-neutral-400 transition-colors hover:text-neutral-700"
       >
-        <span className="flex items-center gap-1.5 text-sm font-medium text-neutral-600 transition-colors group-hover:text-neutral-900">
-          <span className="size-2.5 rounded-[3px] bg-violet-500" aria-hidden />
-          Get your own free resume link
-          <span
-            className="transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          >
-            →
-          </span>
-        </span>
-        <span className="text-xs text-neutral-400">
-          Upload a PDF, get rezume.so/yourname
-        </span>
+        Get your free resume link
+        <ArrowUpRight
+          className="size-3 transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
+          aria-hidden
+        />
       </Link>
     </footer>
   );

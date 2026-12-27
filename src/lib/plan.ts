@@ -1,6 +1,6 @@
 /**
  * Billing-plan helpers. The user's `plan` string (see prisma schema) gates the
- * "Get your own free resume link" footer CTA on hosted resume pages: it shows on
+ * "Get your free resume link" footer CTA on hosted resume pages: it shows on
  * the free plan (the viral loop) and is hidden for paid plans.
  */
 
