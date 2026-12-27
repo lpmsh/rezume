@@ -1,12 +1,10 @@
 import type { GuideFaqItem } from "./schema";
 
 /**
- * Marketing copy about Rezume itself, shared by the homepage, the about page,
- * and the machine-readable `/llms.txt` + `/llms-full.txt` files so every
- * surface describes the product the same way.
+ * Copy about Rezume itself, shared by the about page and the machine-readable
+ * `/llms.txt` + `/llms-full.txt` files so they describe the product the same
+ * way. `PRODUCT_FAQ` is only published in `/llms-full.txt`.
  */
-
-export const PRODUCT_TAGLINE = "Your resume, one link.";
 
 export const PRODUCT_SUMMARY =
   "Rezume is free, dead-simple resume hosting. Upload your resume as a PDF, claim a short URL like rezume.so/yourname, and share that one link on job applications, LinkedIn, email, and anywhere else. When you update your resume, upload the new PDF and the link stays the same.";
@@ -45,7 +43,7 @@ export const PRODUCT_FEATURES: string[] = [
   "Opens instantly in any browser, on any device, with no account needed to view",
 ];
 
-export const HOME_FAQ: GuideFaqItem[] = [
+export const PRODUCT_FAQ: GuideFaqItem[] = [
   {
     q: "What is Rezume?",
     a: "Rezume is a resume hosting service. You upload your resume as a PDF and get one permanent link, like rezume.so/yourname, that you can share anywhere and update anytime.",

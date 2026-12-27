@@ -4,7 +4,7 @@ import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
 import { getAllGuides, type Guide } from "./guides";
 import type { GuideCluster } from "./schema";
 import {
-  HOME_FAQ,
+  PRODUCT_FAQ,
   HOW_IT_WORKS,
   PRODUCT_FEATURES,
   PRODUCT_SUMMARY,
@@ -44,7 +44,7 @@ function faqSection(): string {
   return [
     "## FAQ",
     "",
-    ...HOME_FAQ.flatMap((item) => [`### ${item.q}`, "", item.a, ""]),
+    ...PRODUCT_FAQ.flatMap((item) => [`### ${item.q}`, "", item.a, ""]),
   ].join("\n");
 }
 
