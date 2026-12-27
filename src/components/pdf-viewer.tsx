@@ -2,6 +2,7 @@
 
 import { useRef, useState, useCallback, useEffect } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -19,7 +20,8 @@ export function PdfViewer({
   maxWidth?: number;
   className?: string;
 }) {
-  const [numPages, setNumPages] = useState<number>(0);
+  const [pageRatios, setPageRatios] = useState<number[]>([]);
+  const latestPdf = useRef<PDFDocumentProxy | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [pageWidth, setPageWidth] = useState<number>(800);
 
@@ -36,6 +38,18 @@ export function PdfViewer({
     return () => observer.disconnect();
   }, [updateWidth]);
 
+  const handleLoadSuccess = useCallback(async (pdf: PDFDocumentProxy) => {
+    latestPdf.current = pdf;
+    const ratios = await Promise.all(
+      Array.from({ length: pdf.numPages }, async (_, i) => {
+        const page = await pdf.getPage(i + 1);
+        const { width, height } = page.getViewport({ scale: 1 });
+        return width / height;
+      }),
+    );
+    if (latestPdf.current === pdf) setPageRatios(ratios);
+  }, []);
+
   return (
     <div
       ref={containerRef}
@@ -43,7 +57,7 @@ export function PdfViewer({
     >
       <Document
         file={file}
-        onLoadSuccess={({ numPages }) => setNumPages(numPages)}
+        onLoadSuccess={handleLoadSuccess}
         loading={
           <div className="flex h-full min-h-[60vh] items-center justify-center">
             <div className="size-6 animate-spin rounded-full border-2 border-neutral-300 border-t-neutral-600" />
@@ -51,22 +65,17 @@ export function PdfViewer({
         }
         className="flex flex-col items-center gap-4"
       >
-        {Array.from({ length: numPages }, (_, i) => (
-          <Page
-            key={i + 1}
-            pageNumber={i + 1}
-            width={pageWidth}
-            className="shadow-di overflow-hidden rounded-lg"
-            loading={
-              <div
-                className="animate-pulse rounded-lg bg-white"
-                style={{
-                  width: pageWidth,
-                  height: pageWidth * 1.294,
-                }}
-              />
-            }
-          />
+        {pageRatios.map((ratio, i) => (
+          <div key={i + 1} style={{ width: pageWidth, aspectRatio: ratio }}>
+            <Page
+              pageNumber={i + 1}
+              width={pageWidth}
+              className="shadow-di overflow-hidden rounded-lg"
+              loading={
+                <div className="size-full animate-pulse rounded-lg bg-white" />
+              }
+            />
+          </div>
         ))}
       </Document>
     </div>
