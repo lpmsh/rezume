@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { deleteResume } from "@/lib/r2";
 import { auth } from "@/lib/auth";
+import { purgeResumePdf } from "@/lib/pdf-cache";
 
 export async function PATCH(
   request: NextRequest,
@@ -52,6 +53,8 @@ export async function PATCH(
     data,
   });
 
+  await purgeResumePdf(resume.slug);
+
   return NextResponse.json({ resume: updated });
 }
 
@@ -93,6 +96,8 @@ export async function DELETE(
       });
     }
   }
+
+  await purgeResumePdf(resume.slug);
 
   return NextResponse.json({ success: true });
 }
