@@ -35,6 +35,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { LazyPdfViewer } from "@/components/pdf-viewer-lazy";
 import { getSlugAnalytics, type AnalyticsData } from "./actions";
 import { QrCodeModal } from "@/components/qr-code-modal";
+import { ShareKitDialog } from "@/components/share-kit-dialog";
 
 type Resume = {
   id: string;
@@ -81,6 +82,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [justUploadedId, setJustUploadedId] = useState<string | null>(null);
+  const [shareKitOpen, setShareKitOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null);
@@ -154,6 +156,10 @@ export default function DashboardPage() {
           <DashboardHeader user={user} onProfileClick={() => setProfileOpen(true)} />
           <ShareLinkSection
             slug={slug}
+            name={user.name}
+            justUploaded={justUploadedId !== null}
+            shareKitOpen={shareKitOpen}
+            onShareKitOpenChange={setShareKitOpen}
             onAnalyticsClick={() => handleOpenAnalytics()}
           />
           <div className="flex flex-col items-center justify-center pt-20 gap-3">
@@ -201,6 +207,10 @@ export default function DashboardPage() {
         <DashboardHeader user={user} onProfileClick={() => setProfileOpen(true)} />
         <ShareLinkSection
           slug={slug}
+          name={user.name}
+          justUploaded={justUploadedId !== null}
+          shareKitOpen={shareKitOpen}
+          onShareKitOpenChange={setShareKitOpen}
           onAnalyticsClick={() => handleOpenAnalytics()}
         />
 
@@ -233,6 +243,7 @@ export default function DashboardPage() {
         onSuccess={(id) => {
           setUploadOpen(false);
           setJustUploadedId(id);
+          setShareKitOpen(true);
           fetchData();
         }}
       />
@@ -273,7 +284,21 @@ function DashboardHeader({ user, onProfileClick }: { user: User; onProfileClick:
   );
 }
 
-function ShareLinkSection({ slug, onAnalyticsClick }: { slug: string; onAnalyticsClick: () => void }) {
+function ShareLinkSection({
+  slug,
+  name,
+  justUploaded,
+  shareKitOpen,
+  onShareKitOpenChange,
+  onAnalyticsClick,
+}: {
+  slug: string;
+  name: string;
+  justUploaded: boolean;
+  shareKitOpen: boolean;
+  onShareKitOpenChange: (open: boolean) => void;
+  onAnalyticsClick: () => void;
+}) {
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const url = `https://www.rezume.so/${slug}`;
@@ -298,10 +323,13 @@ function ShareLinkSection({ slug, onAnalyticsClick }: { slug: string; onAnalytic
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         <Link href={`/${slug}`} target="_blank" className={buttonVariants({ variant: "ghost", size: "sm" })}>
           Visit
         </Link>
+        <Button variant="ghost" size="sm" onClick={() => onShareKitOpenChange(true)}>
+          Share
+        </Button>
         <Button variant="ghost" size="sm" onClick={() => setQrOpen(true)}>
           QR Code
         </Button>
@@ -310,6 +338,18 @@ function ShareLinkSection({ slug, onAnalyticsClick }: { slug: string; onAnalytic
         </Button>
       </div>
       <QrCodeModal open={qrOpen} onOpenChange={setQrOpen} url={url} slug={slug} />
+      <ShareKitDialog
+        open={shareKitOpen}
+        onOpenChange={onShareKitOpenChange}
+        url={url}
+        slug={slug}
+        name={name}
+        justUploaded={justUploaded}
+        onOpenQr={() => {
+          onShareKitOpenChange(false);
+          setQrOpen(true);
+        }}
+      />
     </div>
   );
 }
