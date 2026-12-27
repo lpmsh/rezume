@@ -57,9 +57,9 @@ export default async function PublicResumePage({
   }
 
   // Serve the PDF from a CDN-cacheable URL rather than inlining it as a
-  // multi-MB base64 data URL in the HTML. Versioned by updatedAt so a
-  // re-upload busts the edge cache.
-  const pdfUrl = `/${slug}/pdf?v=${resume.updatedAt.getTime()}`;
+  // multi-MB base64 data URL in the HTML. Versioned by createdAt, which is
+  // fixed per resume, so a new primary gets a new URL and the old one 404s.
+  const pdfUrl = `/${slug}/pdf?v=${resume.createdAt.getTime()}`;
 
   // Track view after the response is sent. after() keeps the serverless
   // function alive until the write finishes, so views aren't dropped.
