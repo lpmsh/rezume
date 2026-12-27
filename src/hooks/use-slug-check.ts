@@ -4,19 +4,19 @@ import { useEffect, useState, useRef } from "react";
 
 type SlugStatus = "idle" | "checking" | "available" | "unavailable";
 
+type SlugResult = {
+  input: string;
+  status: SlugStatus;
+  reason?: string;
+};
+
 export function useSlugCheck(input: string, debounceMs = 300) {
-  const [status, setStatus] = useState<SlugStatus>("idle");
-  const [reason, setReason] = useState<string | undefined>();
+  const [result, setResult] = useState<SlugResult | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const isCheckable = !!input && input.length >= 3;
 
   useEffect(() => {
-    if (!input || input.length < 3) {
-      setStatus("idle");
-      setReason(undefined);
-      return;
-    }
-
-    setStatus("checking");
+    if (!isCheckable) return;
 
     const timer = setTimeout(async () => {
       abortRef.current?.abort();
@@ -33,22 +33,23 @@ export function useSlugCheck(input: string, debounceMs = 300) {
         if (controller.signal.aborted) return;
 
         if (data.available) {
-          setStatus("available");
-          setReason(undefined);
+          setResult({ input, status: "available" });
         } else {
-          setStatus("unavailable");
-          setReason(data.reason);
+          setResult({ input, status: "unavailable", reason: data.reason });
         }
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setStatus("idle");
+        setResult({ input, status: "idle" });
       }
     }, debounceMs);
 
     return () => {
       clearTimeout(timer);
+      setResult(null);
     };
-  }, [input, debounceMs]);
+  }, [input, isCheckable, debounceMs]);
 
-  return { status, reason };
+  if (!isCheckable) return { status: "idle" as const, reason: undefined };
+  if (result?.input !== input) return { status: "checking" as const, reason: undefined };
+  return { status: result.status, reason: result.reason };
 }

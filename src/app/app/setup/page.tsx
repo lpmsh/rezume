@@ -30,6 +30,14 @@ export default function SetupPage() {
   );
 }
 
+function postClaim(slug: string) {
+  return fetch("/api/slug/claim", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ slug }),
+  });
+}
+
 function SetupPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -42,12 +50,11 @@ function SetupPageInner() {
   const [autoClaimed, setAutoClaimed] = useState(false);
 
   // Auto-claim if slug came from Google OAuth callback
-  useEffect(() => {
-    if (initialSlug && status === "available" && !autoClaimed) {
-      setAutoClaimed(true);
-      claimSlug(initialSlug);
-    }
-  }, [initialSlug, status, autoClaimed]);
+  if (initialSlug && status === "available" && !autoClaimed) {
+    setAutoClaimed(true);
+    setClaiming(true);
+    setError("");
+  }
 
   // If user already has a slug (e.g. returning user), redirect to dashboard
   useEffect(() => {
@@ -65,13 +72,10 @@ function SetupPageInner() {
   async function claimSlug(slugToClaim: string) {
     setClaiming(true);
     setError("");
+    await handleClaimResponse(await postClaim(slugToClaim));
+  }
 
-    const res = await fetch("/api/slug/claim", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: slugToClaim }),
-    });
-
+  async function handleClaimResponse(res: Response) {
     if (!res.ok) {
       const data = await res.json();
       setError(data.error ?? "Failed to claim slug");
@@ -101,6 +105,11 @@ function SetupPageInner() {
 
     router.push("/app");
   }
+
+  useEffect(() => {
+    if (!autoClaimed) return;
+    postClaim(initialSlug).then(handleClaimResponse);
+  }, [autoClaimed, initialSlug]);
 
   async function handleClaim() {
     if (status !== "available") return;
