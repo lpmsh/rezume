@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getResume } from "@/lib/r2";
+import { inlinePdfDisposition } from "@/lib/content-disposition";
 import { auth } from "@/lib/auth";
 
 export async function GET(
@@ -27,13 +28,16 @@ export async function GET(
   }
 
   const { body } = await getResume(resume.r2Key);
-  const bytes = await body!.transformToByteArray();
+  if (!body) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  const bytes = await body.transformToByteArray();
 
   return new NextResponse(Buffer.from(bytes), {
     headers: {
       "Content-Type": "application/pdf",
       "X-Content-Type-Options": "nosniff",
-      "Content-Disposition": `inline; filename="${resume.displayName}.pdf"`,
+      "Content-Disposition": inlinePdfDisposition(resume.displayName),
     },
   });
 }

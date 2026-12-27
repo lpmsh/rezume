@@ -94,7 +94,18 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  const r2Key = await uploadResume(userId, resume.id, buffer, displayName);
+  let r2Key: string;
+  try {
+    r2Key = await uploadResume(userId, resume.id, buffer, displayName);
+  } catch (error) {
+    console.error("Resume upload to R2 failed", { resumeId: resume.id, error });
+    await prisma.resume.delete({ where: { id: resume.id } });
+    return NextResponse.json(
+      { error: "Upload failed. Please try again." },
+      { status: 500 }
+    );
+  }
+
   const updated = await prisma.resume.update({
     where: { id: resume.id },
     data: { r2Key },
