@@ -90,7 +90,7 @@ function SetupPageInner() {
 
     // Resume link created. Fire the conversion event, attributed to the guide
     // that referred the visitor (if any) so the guide → create funnel is
-    // measurable in analytics. Non-guide refs (e.g. the resume-footer badge)
+    // measurable in analytics. Non-guide refs (e.g. the resume-footer CTA)
     // come back from the claim, which also persisted them to the User row.
     const referrer = readGuideReferrer();
     track(

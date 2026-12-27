@@ -1,6 +1,6 @@
 /**
  * Billing-plan helpers. The user's `plan` string (see prisma schema) gates the
- * "Made with rezume.so" attribution footer on hosted resume pages: it shows on
+ * "Get your free resume link" footer CTA on hosted resume pages: it shows on
  * the free plan (the viral loop) and is hidden for paid plans.
  */
 
@@ -14,7 +14,7 @@ export function isPaidPlan(plan: string | null | undefined): boolean {
   return plan != null && (PAID_PLANS as readonly string[]).includes(plan);
 }
 
-/** Whether to render the "Made with rezume.so" attribution footer. */
+/** Whether to render the resume-page footer CTA (see ResumeFooterCta). */
 export function showsAttribution(plan: string | null | undefined): boolean {
   return !isPaidPlan(plan);
 }

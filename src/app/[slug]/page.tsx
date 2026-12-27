@@ -8,7 +8,7 @@ import { preload } from "react-dom";
 import { ResumeViewer } from "./resume-viewer-loader";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
-import { MadeWithRezume } from "@/components/made-with-rezume";
+import { ResumeFooterCta } from "@/components/resume-footer-cta";
 import { showsAttribution } from "@/lib/plan";
 
 export async function generateMetadata({
@@ -94,13 +94,15 @@ export default async function PublicResumePage({
   );
 
   return (
-    <div className="h-screen">
-      <ResumeViewer
-        pdfUrl={pdfUrl}
-        displayName={resume.displayName}
-        resumeId={resume.id}
-      />
-      {showsAttribution(resume.user.plan) && <MadeWithRezume />}
+    <div className="flex h-dvh flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ResumeViewer
+          pdfUrl={pdfUrl}
+          displayName={resume.displayName}
+          resumeId={resume.id}
+        />
+      </div>
+      {showsAttribution(resume.user.plan) && <ResumeFooterCta />}
     </div>
   );
 }

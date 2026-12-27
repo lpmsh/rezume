@@ -15,8 +15,8 @@ model User {
   image         String?
   slug          String?   @unique
   tagline       String?
-  // Billing plan. "free" (default) shows the "Made with rezume.so" attribution
-  // footer on hosted resumes; paid plans hide it. See src/lib/plan.ts.
+  // Billing plan. "free" (default) shows the "Get your free resume link" footer
+  // CTA on hosted resumes; paid plans hide it. See src/lib/plan.ts.
   plan          String    @default("free")
   // First-touch signup attribution, written once at slug claim from the
   // rz_attr cookie. See src/lib/attribution.ts.
