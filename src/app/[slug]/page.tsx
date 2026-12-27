@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { trackView } from "@/lib/view-counter";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { ResumeViewer } from "./resume-viewer-loader";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
@@ -60,7 +61,8 @@ export default async function PublicResumePage({
   // re-upload busts the edge cache.
   const pdfUrl = `/${slug}/pdf?v=${resume.updatedAt.getTime()}`;
 
-  // Track view (non-blocking)
+  // Track view after the response is sent. after() keeps the serverless
+  // function alive until the write finishes, so views aren't dropped.
   const reqHeaders = await headers();
   const session = await auth.api
     .getSession({ headers: reqHeaders })
@@ -71,15 +73,19 @@ export default async function PublicResumePage({
   const referrer = reqHeaders.get("referer") ?? "";
   const host = reqHeaders.get("host") ?? "rezume.so";
 
-  trackView({
-    resumeId: resume.id,
-    ownerId: resume.user.id,
-    viewerUserId: session?.user?.id,
-    ip,
-    userAgent,
-    referrer,
-    host,
-  });
+  after(() =>
+    trackView({
+      resumeId: resume.id,
+      ownerId: resume.user.id,
+      viewerUserId: session?.user?.id,
+      ip,
+      userAgent,
+      referrer,
+      host,
+    }).catch((error) => {
+      console.error("trackView failed", error);
+    }),
+  );
 
   return (
     <div className="h-screen">

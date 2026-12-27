@@ -79,16 +79,23 @@ function SetupPageInner() {
       return;
     }
 
+    const { ref } = (await res.json()) as { ref?: string | null };
+
     // Clear the pending_slug cookie
     document.cookie = "pending_slug=;path=/;max-age=0";
 
     // Resume link created. Fire the conversion event, attributed to the guide
     // that referred the visitor (if any) so the guide → create funnel is
-    // measurable in analytics.
+    // measurable in analytics. Non-guide refs (e.g. the resume-footer badge)
+    // come back from the claim, which also persisted them to the User row.
     const referrer = readGuideReferrer();
     track(
       "resume_link_created",
-      referrer ? { source: "guide", guide: referrer } : { source: "direct" },
+      referrer
+        ? { source: "guide", guide: referrer }
+        : ref
+          ? { source: "ref", ref }
+          : { source: "direct" },
     );
     clearGuideReferrer();
 
