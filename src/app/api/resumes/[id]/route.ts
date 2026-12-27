@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { deleteResume } from "@/lib/r2";
+import { deleteResume, deleteResumePreview } from "@/lib/r2";
 import { auth } from "@/lib/auth";
 import { purgeResumePdf } from "@/lib/pdf-cache";
 
@@ -82,6 +82,12 @@ export async function DELETE(
 
   // Delete resume (cascade handles views via schema)
   await prisma.resume.delete({ where: { id } });
+
+  // After the row, so an image still being generated can't outlive it (see
+  // createResumePreview). Nothing serves the image once the row is gone.
+  await deleteResumePreview(resume.r2Key).catch((error) => {
+    console.error("Failed to delete resume preview", { resumeId: id, error });
+  });
 
   // If deleted resume was primary, promote the most recent remaining one
   if (resume.isPrimary) {

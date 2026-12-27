@@ -14,6 +14,13 @@ const NON_RESUME_TOP_LEVEL = [...RESERVED_SLUGS, "guides"];
 const RESUME_SLUG = `(?!(?:${NON_RESUME_TOP_LEVEL.join("|")})$)[a-z0-9][a-z0-9-]{1,28}[a-z0-9]`;
 
 const nextConfig: NextConfig = {
+  // The upload route renders page 1 with pdf.js and a native canvas. pdf.js
+  // reads fonts, character maps and image decoders from disk at runtime, which
+  // file tracing can't detect.
+  serverExternalPackages: ["pdfjs-dist", "@napi-rs/canvas"],
+  outputFileTracingIncludes: {
+    "/api/upload": ["./node_modules/pdfjs-dist/{standard_fonts,cmaps,wasm}/**"],
+  },
   turbopack: {
     resolveAlias: {
       canvas: "./empty-module.ts",
@@ -28,6 +35,7 @@ const nextConfig: NextConfig = {
     return [
       { source: `/:slug(${RESUME_SLUG})`, headers: NOINDEX_HEADERS },
       { source: `/:slug(${RESUME_SLUG})/pdf`, headers: NOINDEX_HEADERS },
+      { source: `/:slug(${RESUME_SLUG})/preview`, headers: NOINDEX_HEADERS },
       { source: "/api/og/:slug", headers: NOINDEX_HEADERS },
       { source: "/api/resumes/:path*", headers: NOINDEX_HEADERS },
     ];

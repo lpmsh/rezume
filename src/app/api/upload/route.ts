@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { uploadResume } from "@/lib/r2";
+import { createResumePreview } from "@/lib/create-resume-preview";
 import { redis } from "@/lib/redis";
 import { auth } from "@/lib/auth";
 import { MAX_PDF_SIZE, validatePdfUpload } from "@/lib/pdf-validation";
@@ -99,6 +100,17 @@ export async function POST(request: NextRequest) {
     where: { id: resume.id },
     data: { r2Key },
   });
+
+  // Runs once the response is sent, so it can't delay or fail the upload.
+  // Without an image, /[slug]/preview is a 404.
+  after(() =>
+    createResumePreview(updated, buffer).catch((error) => {
+      console.error("Failed to create resume preview", {
+        resumeId: updated.id,
+        error,
+      });
+    })
+  );
 
   return NextResponse.json({ resume: updated }, { status: 201 });
 }
