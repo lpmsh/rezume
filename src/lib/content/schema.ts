@@ -12,7 +12,7 @@
  * - `pillar`:   broad cornerstone topic (e.g. "online resume").
  * - `platform`: tied to a specific platform (e.g. "resume link for LinkedIn").
  * - `audience`: tied to a specific audience (e.g. "resume link for students").
- * - `tool`:     page built around a free, working tool (e.g. a link checker).
+ * - `tool`:     page built around a free, working tool (e.g. a QR code generator).
  * - `compare`:  honest comparison of ways or services to share a resume.
  * - `platform-howto`: step-by-step how-to for one platform's real UI.
  */

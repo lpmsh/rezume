@@ -14,12 +14,6 @@ export const FREE_TOOLS: FreeTool[] = [
     description:
       "Turn any resume link into a QR code for a printed resume or business card. Free, no sign-up.",
   },
-  {
-    slug: "resume-link-checker",
-    name: "Resume link checker",
-    description:
-      "Check whether recruiters can open your resume link, or if it asks for access, 404s, or loads slowly.",
-  },
 ];
 
 export function toolPath(tool: FreeTool): string {
