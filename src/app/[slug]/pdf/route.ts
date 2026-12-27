@@ -38,6 +38,7 @@ export async function GET(
   return new NextResponse(body.transformToWebStream(), {
     headers: {
       "Content-Type": "application/pdf",
+      "X-Content-Type-Options": "nosniff",
       "Content-Disposition": `inline; filename="${resume.displayName}.pdf"`,
       ...(contentLength
         ? { "Content-Length": String(contentLength) }
