@@ -13,7 +13,7 @@
 ## Commands
 
 - `bun dev` — start dev server
-- `bun run build` — production build (runs prisma generate + migrate + next build)
+- `bun run build` — production build (runs prisma generate + next build; `prisma migrate deploy` only when `VERCEL_ENV=production` or `MIGRATE_ON_BUILD=1`)
 - `bun run lint` — eslint
 - `bun run db:migrate` — run prisma migrations
 - `bun run db:studio` — open prisma studio
