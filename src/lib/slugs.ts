@@ -25,6 +25,7 @@ export const RESERVED_SLUGS = [
   "favicon",
   "robots",
   "sitemap",
+  "tools",
 ] as const;
 
 const SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/;
