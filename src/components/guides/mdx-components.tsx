@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 import type { ComponentPropsWithoutRef } from "react";
+import { DirectAnswer } from "./direct-answer";
 
 /**
  * Element overrides applied when compiling a guide's MDX body. Styling lives
@@ -9,6 +10,7 @@ import type { ComponentPropsWithoutRef } from "react";
  * setup. Internal links route through `next/link` for client navigation.
  */
 export const mdxComponents: MDXComponents = {
+  DirectAnswer,
   h2: (props: ComponentPropsWithoutRef<"h2">) => (
     <h2
       className="mt-10 mb-3 scroll-mt-24 text-xl font-semibold tracking-tight text-neutral-900"

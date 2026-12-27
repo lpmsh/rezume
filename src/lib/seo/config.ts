@@ -25,6 +25,12 @@ export const DEFAULT_DESCRIPTION =
 /** Twitter/X handle for the site, including the leading @. */
 export const TWITTER_HANDLE = "@lmon_25";
 
+/** Byline author for guide pages. First name only, linked to his X profile. */
+export const GUIDE_AUTHOR = {
+  name: "Liam",
+  url: `https://x.com/${TWITTER_HANDLE.replace(/^@/, "")}`,
+} as const;
+
 /**
  * Google Search Console verification token. Set `GOOGLE_SITE_VERIFICATION` to
  * the `content` value from GSC's "HTML tag" verification method to emit the

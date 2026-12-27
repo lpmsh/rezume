@@ -12,10 +12,32 @@
  * - `pillar`:   broad cornerstone topic (e.g. "online resume").
  * - `platform`: tied to a specific platform (e.g. "resume link for LinkedIn").
  * - `audience`: tied to a specific audience (e.g. "resume link for students").
+ * - `tool`:     page built around a free, working tool (e.g. a link checker).
+ * - `compare`:  honest comparison of ways or services to share a resume.
+ * - `platform-howto`: step-by-step how-to for one platform's real UI.
  */
-export type GuideCluster = "pillar" | "platform" | "audience";
+export type GuideCluster =
+  | "pillar"
+  | "platform"
+  | "audience"
+  | "tool"
+  | "compare"
+  | "platform-howto";
 
-const GUIDE_CLUSTERS: readonly GuideCluster[] = ["pillar", "platform", "audience"];
+export const GUIDE_CLUSTERS: readonly GuideCluster[] = [
+  "pillar",
+  "platform",
+  "audience",
+  "tool",
+  "compare",
+  "platform-howto",
+];
+
+/** A primary source a guide's facts were checked against, rendered under "Sources". */
+export interface GuideSource {
+  title: string;
+  url: string;
+}
 
 /** A single question/answer pair, rendered both as UI and as FAQPage JSON-LD. */
 export interface GuideFaqItem {
@@ -63,6 +85,13 @@ export interface GuideFrontmatter {
   howTo?: GuideHowTo;
   /** ISO 8601 date the content was last updated. */
   updatedAt: string;
+  /**
+   * ISO 8601 date someone last re-verified the page's steps and facts. Only
+   * change this when the page is actually re-checked, never cosmetically.
+   */
+  lastChecked: string;
+  /** Primary sources (e.g. a platform's own help page) backing the page's facts. */
+  sources: GuideSource[];
 }
 
 function fail(slug: string, message: string): never {
@@ -102,6 +131,24 @@ export function validateFrontmatter(
   if (Number.isNaN(Date.parse(updatedAt))) {
     fail(fileSlug, `"updatedAt" (${updatedAt}) is not a valid ISO date`);
   }
+
+  const lastChecked =
+    asString(data.lastChecked) ?? fail(fileSlug, `"lastChecked" is required`);
+  if (Number.isNaN(Date.parse(lastChecked))) {
+    fail(fileSlug, `"lastChecked" (${lastChecked}) is not a valid ISO date`);
+  }
+
+  const rawSources = data.sources ?? [];
+  if (!Array.isArray(rawSources)) {
+    fail(fileSlug, `"sources" must be an array of { title, url } items`);
+  }
+  const sources: GuideSource[] = rawSources.map((item, i) => {
+    const title = asString((item as Record<string, unknown>)?.title);
+    const url = asString((item as Record<string, unknown>)?.url);
+    if (!title || !url) fail(fileSlug, `sources[${i}] must have non-empty "title" and "url"`);
+    if (!/^https?:\/\//.test(url)) fail(fileSlug, `sources[${i}].url must be an absolute http(s) URL`);
+    return { title, url };
+  });
 
   const relatedSlugs = data.relatedSlugs ?? [];
   if (!Array.isArray(relatedSlugs) || relatedSlugs.some((s) => typeof s !== "string")) {
@@ -148,5 +195,7 @@ export function validateFrontmatter(
     faq,
     howTo,
     updatedAt,
+    lastChecked,
+    sources,
   };
 }
