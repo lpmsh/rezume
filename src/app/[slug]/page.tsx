@@ -8,6 +8,7 @@ import { preload } from "react-dom";
 import { ResumeViewer } from "./resume-viewer-loader";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
+import { getResumeShareCard } from "@/lib/seo/resume-share";
 import { ResumeFooterCta } from "@/components/resume-footer-cta";
 import { showsAttribution } from "@/lib/plan";
 
@@ -17,26 +18,20 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const resume = await prisma.resume.findFirst({
-    where: { slug, namedSlug: null, isPublic: true, isPrimary: true },
-    select: {
-      displayName: true,
-      user: { select: { name: true, tagline: true } },
-    },
-  });
+  const card = await getResumeShareCard(slug);
 
-  const name = resume?.user?.name ?? resume?.displayName ?? "Resume";
-  const description = resume?.user?.tagline ?? `${name}'s resume on Rezume`;
+  // Hosted resumes are private to each user, so keep them out of search.
+  if (!card) {
+    return buildMetadata({ title: "Resume", noindex: true });
+  }
 
   return buildMetadata({
-    title: name,
+    title: `${card.name} | Resume`,
     absoluteTitle: true,
-    description,
+    description: card.tagline ?? `View ${card.name}'s resume on Rezume.`,
     canonical: `/${slug}`,
-    // Resume-specific OG card rendered by the per-slug endpoint.
-    image: `/api/og/${slug}`,
+    image: `/api/og/${slug}?v=${card.version}`,
     ogType: "profile",
-    // Hosted resumes are private to each user, so keep them out of search.
     noindex: true,
   });
 }
