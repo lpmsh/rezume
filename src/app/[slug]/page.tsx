@@ -1,11 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { trackView } from "@/lib/view-counter";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { after } from "next/server";
 import { preload } from "react-dom";
 import { ResumeViewer } from "./resume-viewer-loader";
+import { ViewBeacon } from "./view-beacon";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo";
 import { getResumeShareCard } from "@/lib/seo/resume-share";
@@ -45,7 +42,7 @@ export default async function PublicResumePage({
 
   const resume = await prisma.resume.findFirst({
     where: { slug, namedSlug: null, isPublic: true, isPrimary: true },
-    include: { user: { select: { id: true, plan: true } } },
+    include: { user: { select: { plan: true } } },
   });
 
   if (!resume) {
@@ -62,34 +59,9 @@ export default async function PublicResumePage({
   // same-origin credentials) so the viewer reuses this response.
   preload(pdfUrl, { as: "fetch", crossOrigin: "anonymous" });
 
-  // Track view after the response is sent. after() keeps the serverless
-  // function alive until the write finishes, so views aren't dropped.
-  const reqHeaders = await headers();
-  const session = await auth.api
-    .getSession({ headers: reqHeaders })
-    .catch(() => null);
-
-  const ip = reqHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "";
-  const userAgent = reqHeaders.get("user-agent") ?? "";
-  const referrer = reqHeaders.get("referer") ?? "";
-  const host = reqHeaders.get("host") ?? "rezume.so";
-
-  after(() =>
-    trackView({
-      resumeId: resume.id,
-      ownerId: resume.user.id,
-      viewerUserId: session?.user?.id,
-      ip,
-      userAgent,
-      referrer,
-      host,
-    }).catch((error) => {
-      console.error("trackView failed", error);
-    }),
-  );
-
   return (
     <div className="flex h-dvh flex-col">
+      <ViewBeacon slug={slug} />
       <div className="flex min-h-0 flex-1 flex-col">
         <ResumeViewer
           pdfUrl={pdfUrl}
