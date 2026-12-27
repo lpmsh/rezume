@@ -100,7 +100,15 @@ export function buildMetadata(options: BuildMetadataOptions = {}): Metadata {
       title: resolvedTitle,
       description,
       url: canonicalUrl,
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: resolvedTitle }],
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          type: "image/png",
+          alt: resolvedTitle,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
