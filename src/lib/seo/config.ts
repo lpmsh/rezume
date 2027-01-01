@@ -20,7 +20,7 @@ export const SITE_TITLE_SEPARATOR = "|";
 export const DEFAULT_TITLE = "Rezume | Your resume, one link";
 
 export const DEFAULT_DESCRIPTION =
-  "Rezume (rezume.so) is free: upload a PDF, get rezume.so/yourname, see who viewed it. Update your resume anytime, the link never changes.";
+  "Rezume (rezume.so) is free: upload a PDF, get rezume.so/yourname, see how many views it gets. Update your resume anytime, the link never changes.";
 
 /** Twitter/X handle for the site, including the leading @. */
 export const TWITTER_HANDLE = "@lmon_25";
